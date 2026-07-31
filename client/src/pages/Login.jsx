@@ -5,9 +5,11 @@ import toast from "react-hot-toast";
 
 import { loginUser } from "../services/authService";
 import loginImg from "../assets/register.png";
+import { useAuth } from "../context/AuthContext";
 
 function Login() {
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const [loading, setLoading] = useState(false);
 
@@ -33,6 +35,7 @@ function Login() {
 
       localStorage.setItem("token", res.token);
       localStorage.setItem("user", JSON.stringify(res.user));
+      login(res.user);
 
       toast.success(res.message);
 

@@ -1,37 +1,77 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { FaUserCircle } from "react-icons/fa";
-import { useEffect, useState } from "react";
-import { getMyProfile } from "../services/authService";
 import toast from "react-hot-toast";
 import { useAuth } from "../context/AuthContext";
+import UserDropdown from "./UserDropdown";
+import { useState, useRef, useEffect } from "react";
 
 const Navbar = () => {
   const { user, logout } = useAuth();
+  const [openDropdown, setOpenDropdown] = useState(false);
 
-useEffect(() => {
-  loadUser();
-}, []);
+  const dropdownRef = useRef(null);
 
-const loadUser = async () => {
-  try {
-    const res = await getMyProfile();
-    setUser(res.user);
-  } catch (error) {
-    console.log(error);
-  }
-};
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target)
+      ) {
+        setOpenDropdown(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      document.removeEventListener(
+        "mousedown",
+        handleClickOutside
+      );
+    };
+  }, []);
 
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const goToSection = (section) => {
+    if (location.pathname !== "/") {
+      navigate("/");
+
+      setTimeout(() => {
+        const element = document.getElementById(section);
+
+        if (element) {
+          element.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+          });
+        }
+      }, 500);
+
+    } else {
+
+      const element = document.getElementById(section);
+
+      if (element) {
+        element.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      }
+
+    }
+  };
 
   const handleLogout = () => {
 
-  logout();
+    logout();
 
-  toast.success("Logout Successfully");
+    toast.success("Logout Successfully");
 
-  navigate("/login");
+    navigate("/login");
 
-};
+  };
 
   return (
     <nav className="fixed top-0 left-0 w-full z-50 bg-white/90 backdrop-blur-md border-b border-gray-200 shadow-md">
@@ -65,39 +105,39 @@ const loadUser = async () => {
         <ul className="hidden lg:flex items-center gap-10 font-medium text-gray-700">
 
           <li>
-            <a
-              href="#home"
+            <button
+              onClick={() => goToSection("home")}
               className="hover:text-blue-700 transition"
             >
               Home
-            </a>
+            </button>
           </li>
 
           <li>
-            <a
-              href="#features"
+            <button
+              onClick={() => goToSection("features")}
               className="hover:text-blue-700 transition"
             >
               Features
-            </a>
+            </button>
           </li>
 
           <li>
-            <a
-              href="#departments"
+            <button
+              onClick={() => goToSection("departments")}
               className="hover:text-blue-700 transition"
             >
               Departments
-            </a>
+            </button>
           </li>
 
           <li>
-            <a
-              href="#contact"
+            <button
+              onClick={() => goToSection("contact")}
               className="hover:text-blue-700 transition"
             >
               Contact
-            </a>
+            </button>
           </li>
 
         </ul>
@@ -126,78 +166,76 @@ const loadUser = async () => {
             </>
           ) : (
             <>
-            <>
-            <>
-  {/* Citizen Only */}
+              <>
+                <>
+                  {/* Citizen Only */}
 
-  {user.role === "citizen" && (
-    <>
-      <Link
-        to="/complaint"
-        className="hidden lg:block bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-full transition"
-      >
-        Report Complaint
-      </Link>
+                  {user.role === "citizen" && (
+                    <>
+                      <Link
+                        to="/complaint"
+                        className="hidden lg:block bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-full transition"
+                      >
+                        Report Complaint
+                      </Link>
 
-      <Link
-        to="/my-complaints"
-        className="hidden lg:block bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-full transition"
-      >
-        My Complaints
-      </Link>
-    </>
-  )}
+                      <Link
+                        to="/my-complaints"
+                        className="hidden lg:block bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-full transition"
+                      >
+                        My Complaints
+                      </Link>
+                    </>
+                  )}
 
-  {/* Officer Only */}
+                  {/* Officer Only */}
 
-  {user.role === "officer" && (
-    <Link
-      to="/officer"
-      className="hidden lg:block bg-orange-600 hover:bg-orange-700 text-white px-5 py-2 rounded-full transition"
-    >
-      Officer Dashboard
-    </Link>
-  )}
+                  {user.role === "officer" && (
+                    <Link
+                      to="/officer"
+                      className="hidden lg:block bg-orange-600 hover:bg-orange-700 text-white px-5 py-2 rounded-full transition"
+                    >
+                      Officer Dashboard
+                    </Link>
+                  )}
 
-  {/* Admin Only */}
+                  {/* Admin Only */}
 
-  {user.role === "admin" && (
-    <Link
-      to="/admin"
-      className="hidden lg:block bg-purple-600 hover:bg-purple-700 text-white px-5 py-2 rounded-full transition"
-    >
-      Admin Dashboard
-    </Link>
-  )}
+                  {user.role === "admin" && (
+                    <Link
+                      to="/admin"
+                      className="hidden lg:block bg-purple-600 hover:bg-purple-700 text-white px-5 py-2 rounded-full transition"
+                    >
+                      Admin Dashboard
+                    </Link>
+                  )}
+                  <div className="relative" ref={dropdownRef}>
 
+                    <button
+                      onClick={() => setOpenDropdown(!openDropdown)}
+                    >
+                      {user?.profileImage ? (
+                        <img
+                          src={`http://localhost:5000${user.profileImage}`}
+                          alt="Profile"
+                          className="w-11 h-11 rounded-full object-cover border-2 border-blue-700 hover:scale-105 transition"
+                        />
+                      ) : (
+                        <FaUserCircle className="text-4xl text-blue-700 hover:text-blue-900 transition" />
+                      )}
+                    </button>
 
+                    {openDropdown && (
+                      <UserDropdown
+                        user={user}
+                        logout={handleLogout}
+                      />
+                    )}
 
-  <Link to="/profile">
+                  </div>
 
-  {user?.profileImage ? (
-
-    <img
-      src={`http://localhost:5000${user.profileImage}`}
-      alt="Profile"
-      className="w-11 h-11 rounded-full object-cover border-2 border-blue-700 hover:scale-105 transition cursor-pointer"
-    />
-
-  ) : (
-
-    <FaUserCircle className="text-4xl text-blue-700 hover:text-blue-900 transition cursor-pointer" />
-
-  )}
-
-</Link>
-
-  <button
-    onClick={handleLogout}
-    className="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-full transition"
-  >
-    Logout
-  </button>
-</>
-</>
+                </>
+              </>
 
             </>
           )}

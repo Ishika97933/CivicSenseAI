@@ -14,9 +14,12 @@ import AdminDashboard from "./pages/AdminDashboard";
 import NotFound from "./pages/NotFound";
 
 import ProtectedRoute from "./components/ProtectedRoute";
+import ScrollToTop from "./components/ScrollToTop";
 
 function App() {
   return (
+      <>
+      <ScrollToTop/>
     <Routes>
 
       {/* Navbar + Footer */}
@@ -69,19 +72,27 @@ function App() {
     }
   />
 
+  <Route
+  path="/citizen"
+  element={
+    <ProtectedRoute allowedRoles={["citizen"]}>
+      <CitizenDashboard />
+    </ProtectedRoute>
+  }
+/>
+
       </Route>
 
       {/* Without Navbar */}
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
-
-      <Route path="/citizen" element={<CitizenDashboard />} />
       <Route path="/officer" element={<OfficerDashboard />} />
       <Route path="/admin" element={<AdminDashboard />} />
 
       <Route path="*" element={<NotFound />} />
 
     </Routes>
+    </>
   );
 }
 

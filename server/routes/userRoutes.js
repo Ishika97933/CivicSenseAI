@@ -5,6 +5,7 @@ const protect = require("../middleware/authMiddleware");
 const authorize = require("../middleware/roleMiddleware");
 const upload = require("../middleware/uploadMiddleware");
 const {getMyProfile,uploadProfileImage} = require("../controllers/userController");
+const { updateProfile, } = require("../controllers/authController");
 
 
 router.get(

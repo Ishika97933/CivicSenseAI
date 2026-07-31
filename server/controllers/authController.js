@@ -7,12 +7,12 @@ const jwt = require("jsonwebtoken");
 const registerUser = async (req, res) => {
   try {
     const {
-  name,
-  email,
-  password,
-  role,
-  department,
-} = req.body;
+      name,
+      email,
+      password,
+      role,
+      department,
+    } = req.body;
 
     // Check existing user
     const userExists = await User.findOne({ email });
@@ -30,13 +30,13 @@ const registerUser = async (req, res) => {
 
     // Create user
     const user = await User.create({
-  name,
-  email,
-  password: hashedPassword,
-  role,
-  department,
-  profileImage: "",
-});
+      name,
+      email,
+      password: hashedPassword,
+      role,
+      department,
+      profileImage: "",
+    });
 
     res.status(201).json({
       success: true,
@@ -155,9 +155,39 @@ const resetPassword = async (req, res) => {
   }
 };
 
+// Edid profile
+
+const updateProfile = async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id);
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User Not Found",
+      });
+    }
+
+    user.name = req.body.name || user.name;
+
+    await user.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Profile Updated Successfully",
+      user,
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
 
 module.exports = {
   registerUser,
   loginUser,
   resetPassword,
+  updateProfile,
 };

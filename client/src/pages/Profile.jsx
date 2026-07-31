@@ -3,7 +3,7 @@ import { FaUserCircle, FaEnvelope, FaUserShield, FaBuilding } from "react-icons/
 import { Link } from "react-router-dom";
 import {
   getMyProfile,
-  uploadProfileImage,
+  uploadProfileImage, updateProfile,
 } from "../services/authService";
 import { useAuth } from "../context/AuthContext";
 
@@ -14,58 +14,83 @@ function Profile() {
   const [user, setUser] = useState(null);
   const [image, setImage] = useState(null);
   const { updateUser } = useAuth();
+  const [editing, setEditing] = useState(false);
 
-useEffect(() => {
+  const [name, setName] = useState("");
 
-  loadProfile();
+  useEffect(() => {
 
-}, []);
+    loadProfile();
 
-const loadProfile = async () => {
+  }, []);
 
-  try {
+  const loadProfile = async () => {
 
-    const res = await getMyProfile();
+    try {
 
-    setUser(res.user);
+      const res = await getMyProfile();
 
-  } catch (error) {
+      setUser(res.user);
+      setName(res.user.name);
 
-    console.log(error);
+    } catch (error) {
 
-  }
+      console.log(error);
 
-};
+    }
 
-const handleImageUpload = async () => {
+  };
 
-  if (!image) {
+  const handleImageUpload = async () => {
 
-    return toast.error("Please Select Image");
+    if (!image) {
 
-  }
+      return toast.error("Please Select Image");
 
-  try {
+    }
 
-    const formData = new FormData();
+    try {
 
-    formData.append("image", image);
+      const formData = new FormData();
 
-    const res = await uploadProfileImage(formData);
+      formData.append("image", image);
 
-updateUser(res.user);
+      const res = await uploadProfileImage(formData);
 
-setUser(res.user);
+      updateUser(res.user);
 
-toast.success(res.message);
+      setUser(res.user);
 
-  } catch (error) {
+      toast.success(res.message);
 
-    toast.error("Image Upload Failed");
+    } catch (error) {
 
-  }
+      toast.error("Image Upload Failed");
 
-};
+    }
+
+  };
+
+  const handleUpdateProfile = async () => {
+    try {
+      const res = await updateProfile({
+        name,
+      });
+
+      setUser(res.user);
+
+      updateUser(res.user);
+
+      setEditing(false);
+
+      toast.success(res.message);
+
+    } catch (error) {
+
+      toast.error("Profile Update Failed");
+
+    }
+  };
 
   if (!user) {
 
@@ -95,48 +120,59 @@ toast.success(res.message);
 
           <div className="flex flex-col items-center">
 
-  {user.profileImage ? (
+            {user.profileImage ? (
 
-    <img
-      src={`http://localhost:5000${user.profileImage}`}
-      alt="Profile"
-      className="w-36 h-36 rounded-full border-4 border-white object-cover shadow-lg"
-    />
+              <img
+                src={`http://localhost:5000${user.profileImage}`}
+                alt="Profile"
+                className="w-36 h-36 rounded-full border-4 border-white object-cover shadow-lg"
+              />
 
-  ) : (
+            ) : (
 
-    <FaUserCircle className="text-white text-8xl" />
+              <FaUserCircle className="text-white text-8xl" />
 
-  )}
+            )}
 
-</div>
+          </div>
 
         </div>
         <div className="flex flex-col items-center mt-6 gap-3">
 
-  <input
-    type="file"
-    accept="image/*"
-    onChange={(e) => setImage(e.target.files[0])}
-    className="border rounded-lg p-2"
-  />
+          <input
+            type="file"
+            accept="image/*"
+            onChange={(e) => setImage(e.target.files[0])}
+            className="border rounded-lg p-2"
+          />
 
-  <button
-    onClick={handleImageUpload}
-    className="bg-blue-700 hover:bg-blue-800 text-white px-6 py-2 rounded-xl font-semibold"
-  >
-    Upload Photo
-  </button>
+          <button
+            onClick={handleImageUpload}
+            className="bg-blue-700 hover:bg-blue-800 text-white px-6 py-2 rounded-xl font-semibold"
+          >
+            Upload Photo
+          </button>
 
-</div>
+        </div>
 
         <div className="text-center mt-6">
 
-          <h1 className="text-4xl font-bold text-gray-800">
+          {editing ? (
 
-            {user.name}
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="border-2 border-blue-600 rounded-xl px-4 py-2 text-2xl font-bold text-center"
+            />
 
-          </h1>
+          ) : (
+
+            <h1 className="text-4xl font-bold text-gray-800">
+              {user.name}
+            </h1>
+
+          )}
 
           <p className="mt-2 text-lg text-blue-700 font-semibold uppercase">
 
@@ -147,7 +183,7 @@ toast.success(res.message);
         </div>
 
         <div className="p-10">
-                    <div className="grid md:grid-cols-2 gap-8 mt-10">
+          <div className="grid md:grid-cols-2 gap-8 mt-10">
 
             {/* Full Name */}
 
@@ -163,9 +199,18 @@ toast.success(res.message);
 
               </div>
 
-              <p className="text-gray-700 text-lg">
-                {user.name}
-              </p>
+              {editing ? (
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="border rounded-lg px-3 py-2 w-full"
+                />
+              ) : (
+                <p className="text-gray-700 text-lg">
+                  {user.name}
+                </p>
+              )}
 
             </div>
 
@@ -213,32 +258,59 @@ toast.success(res.message);
 
             {user.role === "officer" && (
 
-  <div className="bg-gray-50 rounded-2xl p-6 shadow">
+              <div className="bg-gray-50 rounded-2xl p-6 shadow">
 
-    <div className="flex items-center gap-3 mb-3">
+                <div className="flex items-center gap-3 mb-3">
 
-      <FaBuilding className="text-blue-700 text-2xl" />
+                  <FaBuilding className="text-blue-700 text-2xl" />
 
-      <h2 className="text-lg font-semibold">
-        Department
-      </h2>
+                  <h2 className="text-lg font-semibold">
+                    Department
+                  </h2>
 
-    </div>
+                </div>
 
-    <p className="text-gray-700 text-lg">
+                <p className="text-gray-700 text-lg">
 
-      {user.department}
+                  {user.department}
 
-    </p>
+                </p>
 
-  </div>
+              </div>
 
-)}
+            )}
 
           </div>
 
           <div className="mt-10 text-center">
-                        <Link
+            {editing ? (
+  <>
+    <button
+      onClick={handleUpdateProfile}
+      className="inline-block bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-xl font-semibold transition mr-4"
+    >
+      Save Changes
+    </button>
+
+    <button
+      onClick={() => {
+        setEditing(false);
+        setName(user.name);
+      }}
+      className="inline-block bg-gray-500 hover:bg-gray-600 text-white px-8 py-3 rounded-xl font-semibold transition"
+    >
+      Cancel
+    </button>
+  </>
+) : (
+  <button
+    onClick={() => setEditing(true)}
+    className="inline-block bg-yellow-500 hover:bg-yellow-600 text-white px-8 py-3 rounded-xl font-semibold transition mr-4"
+  >
+    Edit Profile
+  </button>
+)}
+            <Link
               to="/forgot-password"
               className="inline-block bg-blue-700 hover:bg-blue-800 text-white px-8 py-3 rounded-xl font-semibold transition"
             >
