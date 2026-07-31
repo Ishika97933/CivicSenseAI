@@ -76,8 +76,6 @@ function App() {
       <Route path="/register" element={<Register />} />
 
       <Route path="/citizen" element={<CitizenDashboard />} />
-      <Route path="/officer" element={<OfficerDashboard />} />
-      <Route path="/admin" element={<AdminDashboard />} />
 
       <Route path="*" element={<NotFound />} />
 

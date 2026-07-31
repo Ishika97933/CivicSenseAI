@@ -1,28 +1,41 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { FaUserCircle } from "react-icons/fa";
-import { useEffect, useState } from "react";
-import { getMyProfile } from "../services/authService";
 import toast from "react-hot-toast";
 import { useAuth } from "../context/AuthContext";
 
 const Navbar = () => {
   const { user, logout } = useAuth();
 
-useEffect(() => {
-  loadUser();
-}, []);
-
-const loadUser = async () => {
-  try {
-    const res = await getMyProfile();
-    setUser(res.user);
-  } catch (error) {
-    console.log(error);
-  }
-};
-
   const navigate = useNavigate();
 
+  const location = useLocation();
+
+const goToSection = (section) => {
+  if (location.pathname !== "/") {
+    navigate("/");
+
+    setTimeout(() => {
+      const element = document.getElementById(section);
+
+      if (element) {
+        element.scrollIntoView({
+          behavior: "smooth",
+        });
+      }
+    }, 500);
+
+  } else {
+
+    const element = document.getElementById(section);
+
+    if (element) {
+      element.scrollIntoView({
+        behavior: "smooth",
+      });
+    }
+
+  }
+};
   const handleLogout = () => {
 
   logout();
@@ -64,43 +77,50 @@ const loadUser = async () => {
 
         <ul className="hidden lg:flex items-center gap-10 font-medium text-gray-700">
 
-          <li>
-            <a
-              href="#home"
-              className="hover:text-blue-700 transition"
-            >
-              Home
-            </a>
-          </li>
+  <li>
+    <button onClick={() => {
+      if (location.pathname === "/"){
+        window.scrollTo({
+          top: 0,
+          behavior: "smooth",
+        });
+      } else {
+        navigate("/");
+      }
+    }}
+    className="hover:text-blue-700 transition">
+      Home
+    </button>
+  </li>
 
-          <li>
-            <a
-              href="#features"
-              className="hover:text-blue-700 transition"
-            >
-              Features
-            </a>
-          </li>
+  <li>
+    <button
+      onClick={() => goToSection("features")}
+      className="hover:text-blue-700 transition"
+    >
+      Features
+    </button>
+  </li>
 
-          <li>
-            <a
-              href="#departments"
-              className="hover:text-blue-700 transition"
-            >
-              Departments
-            </a>
-          </li>
+  <li>
+    <button
+      onClick={() => goToSection("departments")}
+      className="hover:text-blue-700 transition"
+    >
+      Departments
+    </button>
+  </li>
 
-          <li>
-            <a
-              href="#contact"
-              className="hover:text-blue-700 transition"
-            >
-              Contact
-            </a>
-          </li>
+  <li>
+    <button
+      onClick={() => goToSection("contact")}
+      className="hover:text-blue-700 transition"
+    >
+      Contact
+    </button>
+  </li>
 
-        </ul>
+</ul>
 
         {/* Right Side */}
 
@@ -125,8 +145,6 @@ const loadUser = async () => {
 
             </>
           ) : (
-            <>
-            <>
             <>
   {/* Citizen Only */}
 
@@ -197,9 +215,6 @@ const loadUser = async () => {
     Logout
   </button>
 </>
-</>
-
-            </>
           )}
 
         </div>

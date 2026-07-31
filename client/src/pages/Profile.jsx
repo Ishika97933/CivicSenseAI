@@ -245,12 +245,14 @@ toast.success(res.message);
               Change Password
             </Link>
 
-            <Link
-              to="/"
-              className="ml-4 inline-block border-2 border-blue-700 text-blue-700 hover:bg-blue-700 hover:text-white px-8 py-3 rounded-xl font-semibold transition"
-            >
-              Back to Home
-            </Link>
+            <button
+  onClick={() => {
+    window.location.href = "/";
+  }}
+  className="ml-4 inline-block border-2 border-blue-700 text-blue-700 hover:bg-blue-700 hover:text-white px-8 py-3 rounded-xl font-semibold transition"
+>
+  Back to Home
+</button>
 
           </div>
 
