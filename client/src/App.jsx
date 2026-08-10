@@ -12,86 +12,95 @@ import CitizenDashboard from "./pages/CitizenDashboard";
 import OfficerDashboard from "./pages/OfficerDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import NotFound from "./pages/NotFound";
-
 import ProtectedRoute from "./components/ProtectedRoute";
 import ScrollToTop from "./components/ScrollToTop";
+import ChangePassword from "./pages/ChangePassword";
 
 function App() {
   return (
-      <>
-      <ScrollToTop/>
-    <Routes>
+    <>
+      <ScrollToTop />
+      <Routes>
 
-      {/* Navbar + Footer */}
-      <Route element={<MainLayout />}>
+        {/* Navbar + Footer */}
+        <Route element={<MainLayout />}>
 
-        <Route path="/" element={<Home />} />
+          <Route path="/" element={<Home />} />
 
-        <Route
-          path="/complaint"
-          element={
-            <ProtectedRoute allowedRoles={["citizen"]}>
-              <ComplaintForm />
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/complaint"
+            element={
+              <ProtectedRoute allowedRoles={["citizen"]}>
+                <ComplaintForm />
+              </ProtectedRoute>
+            }
+          />
 
-        <Route
-          path="/my-complaints"
-          element={
-            <ProtectedRoute allowedRoles={["citizen"]}>
-              <MyComplaints />
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/my-complaints"
+            element={
+              <ProtectedRoute allowedRoles={["citizen"]}>
+                <MyComplaints />
+              </ProtectedRoute>
+            }
+          />
 
-        <Route
-          path="/profile"
-          element={
-            <ProtectedRoute allowedRoles={["citizen", "officer", "admin"]}>
-              <Profile />
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute allowedRoles={["citizen", "officer", "admin"]}>
+                <Profile />
+              </ProtectedRoute>
+            }
+          />
 
-        <Route
-    path="/officer"
-    element={
-      <ProtectedRoute allowedRoles={["officer"]}>
-        <OfficerDashboard />
-      </ProtectedRoute>
-    }
-  />
+          <Route
+            path="/change-password"
+            element={
+              <ProtectedRoute allowedRoles={["citizen", "officer", "admin"]}>
+                <ChangePassword />
+              </ProtectedRoute>
+            }
+          />
 
-  <Route
-    path="/admin"
-    element={
-      <ProtectedRoute allowedRoles={["admin"]}>
-        <AdminDashboard />
-      </ProtectedRoute>
-    }
-  />
+          <Route
+            path="/officer"
+            element={
+              <ProtectedRoute allowedRoles={["officer"]}>
+                <OfficerDashboard />
+              </ProtectedRoute>
+            }
+          />
 
-  <Route
-  path="/citizen"
-  element={
-    <ProtectedRoute allowedRoles={["citizen"]}>
-      <CitizenDashboard />
-    </ProtectedRoute>
-  }
-/>
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute allowedRoles={["admin"]}>
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
 
-      </Route>
+          <Route
+            path="/citizen"
+            element={
+              <ProtectedRoute allowedRoles={["citizen"]}>
+                <CitizenDashboard />
+              </ProtectedRoute>
+            }
+          />
 
-      {/* Without Navbar */}
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-      <Route path="/officer" element={<OfficerDashboard />} />
-      <Route path="/admin" element={<AdminDashboard />} />
+        </Route>
 
-      <Route path="*" element={<NotFound />} />
+        {/* Without Navbar */}
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/officer" element={<OfficerDashboard />} />
+        <Route path="/admin" element={<AdminDashboard />} />
 
-    </Routes>
+        <Route path="*" element={<NotFound />} />
+
+      </Routes>
     </>
   );
 }

@@ -284,34 +284,34 @@ function Profile() {
 
           <div className="mt-10 text-center">
             {editing ? (
-  <>
-    <button
-      onClick={handleUpdateProfile}
-      className="inline-block bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-xl font-semibold transition mr-4"
-    >
-      Save Changes
-    </button>
+              <>
+                <button
+                  onClick={handleUpdateProfile}
+                  className="inline-block bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-xl font-semibold transition mr-4"
+                >
+                  Save Changes
+                </button>
 
-    <button
-      onClick={() => {
-        setEditing(false);
-        setName(user.name);
-      }}
-      className="inline-block bg-gray-500 hover:bg-gray-600 text-white px-8 py-3 rounded-xl font-semibold transition"
-    >
-      Cancel
-    </button>
-  </>
-) : (
-  <button
-    onClick={() => setEditing(true)}
-    className="inline-block bg-yellow-500 hover:bg-yellow-600 text-white px-8 py-3 rounded-xl font-semibold transition mr-4"
-  >
-    Edit Profile
-  </button>
-)}
+                <button
+                  onClick={() => {
+                    setEditing(false);
+                    setName(user.name);
+                  }}
+                  className="inline-block bg-gray-500 hover:bg-gray-600 text-white px-8 py-3 rounded-xl font-semibold transition"
+                >
+                  Cancel
+                </button>
+              </>
+            ) : (
+              <button
+                onClick={() => setEditing(true)}
+                className="inline-block bg-yellow-500 hover:bg-yellow-600 text-white px-8 py-3 rounded-xl font-semibold transition mr-4"
+              >
+                Edit Profile
+              </button>
+            )}
             <Link
-              to="/forgot-password"
+              to="/change-password"
               className="inline-block bg-blue-700 hover:bg-blue-800 text-white px-8 py-3 rounded-xl font-semibold transition"
             >
               Change Password

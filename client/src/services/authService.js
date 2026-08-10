@@ -42,17 +42,11 @@ export const uploadProfileImage = async (formData) => {
 };
 
 export const updateProfile = async (data) => {
-  const token = localStorage.getItem("token");
+  const response = await API.put("/user/profile", data);
+  return response.data;
+};
 
-  const res = await axios.put(
-    `${API_URL}/users/profile`,
-    data,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    }
-  );
-
-  return res.data;
+export const changePassword = async (data) => {
+  const response = await API.put("/auth/change-password", data);
+  return response.data;
 };
