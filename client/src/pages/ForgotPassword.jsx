@@ -25,6 +25,10 @@ function ForgotPassword() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (formData.newPassword !== formData.confirmPassword) {
+      return toast.error("New passwords do not match");
+    }
+
     try {
       setLoading(true);
 
@@ -35,7 +39,9 @@ function ForgotPassword() {
       navigate("/login");
 
     } catch (err) {
-      toast.error(err.response?.data?.message || "Something went wrong");
+      toast.error(
+        err.response?.data?.message || "Something went wrong"
+      );
     } finally {
       setLoading(false);
     }

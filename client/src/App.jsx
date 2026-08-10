@@ -12,21 +12,34 @@ import CitizenDashboard from "./pages/CitizenDashboard";
 import OfficerDashboard from "./pages/OfficerDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import NotFound from "./pages/NotFound";
+
 import ProtectedRoute from "./components/ProtectedRoute";
 import ScrollToTop from "./components/ScrollToTop";
+
 import ChangePassword from "./pages/ChangePassword";
+import ForgotPassword from "./pages/ForgotPassword";
 
 function App() {
   return (
     <>
+      {/* Scroll Page To Top */}
       <ScrollToTop />
+
       <Routes>
 
-        {/* Navbar + Footer */}
+        {/* ============================= */}
+        {/* Navbar + Footer Layout */}
+        {/* ============================= */}
+
         <Route element={<MainLayout />}>
 
-          <Route path="/" element={<Home />} />
+          {/* Home */}
+          <Route
+            path="/"
+            element={<Home />}
+          />
 
+          {/* Citizen Complaint */}
           <Route
             path="/complaint"
             element={
@@ -36,6 +49,7 @@ function App() {
             }
           />
 
+          {/* My Complaints */}
           <Route
             path="/my-complaints"
             element={
@@ -45,42 +59,31 @@ function App() {
             }
           />
 
+          {/* Profile */}
           <Route
             path="/profile"
             element={
-              <ProtectedRoute allowedRoles={["citizen", "officer", "admin"]}>
+              <ProtectedRoute
+                allowedRoles={["citizen", "officer", "admin"]}
+              >
                 <Profile />
               </ProtectedRoute>
             }
           />
 
+          {/* Change Password */}
           <Route
             path="/change-password"
             element={
-              <ProtectedRoute allowedRoles={["citizen", "officer", "admin"]}>
+              <ProtectedRoute
+                allowedRoles={["citizen", "officer", "admin"]}
+              >
                 <ChangePassword />
               </ProtectedRoute>
             }
           />
 
-          <Route
-            path="/officer"
-            element={
-              <ProtectedRoute allowedRoles={["officer"]}>
-                <OfficerDashboard />
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="/admin"
-            element={
-              <ProtectedRoute allowedRoles={["admin"]}>
-                <AdminDashboard />
-              </ProtectedRoute>
-            }
-          />
-
+          {/* Citizen Dashboard */}
           <Route
             path="/citizen"
             element={
@@ -90,15 +93,58 @@ function App() {
             }
           />
 
+          {/* Officer Dashboard */}
+          <Route
+            path="/officer"
+            element={
+              <ProtectedRoute allowedRoles={["officer"]}>
+                <OfficerDashboard />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Admin Dashboard */}
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute allowedRoles={["admin"]}>
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+
         </Route>
 
-        {/* Without Navbar */}
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/officer" element={<OfficerDashboard />} />
-        <Route path="/admin" element={<AdminDashboard />} />
+        {/* ============================= */}
+        {/* Pages Without Navbar + Footer */}
+        {/* ============================= */}
 
-        <Route path="*" element={<NotFound />} />
+        {/* Login */}
+        <Route
+          path="/login"
+          element={<Login />}
+        />
+
+        {/* Register */}
+        <Route
+          path="/register"
+          element={<Register />}
+        />
+
+        {/* Forgot Password */}
+        <Route
+          path="/forgot-password"
+          element={<ForgotPassword />}
+        />
+
+        {/* ============================= */}
+        {/* 404 Page */}
+        {/* ============================= */}
+
+        <Route
+          path="*"
+          element={<NotFound />}
+        />
 
       </Routes>
     </>
