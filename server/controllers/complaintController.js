@@ -1,55 +1,66 @@
 const Complaint = require("../models/Complaint");
 
 // Create Complaint
+// Create Complaint
 const createComplaint = async (req, res) => {
   try {
     // Auto Assign Department
-let department = "";
+    let department = "";
 
-switch (req.body.category) {
-  case "Road":
-    department = "Road Department";
-    break;
+    switch (req.body.category) {
+      case "Road":
+        department = "Road Department";
+        break;
 
-  case "Water":
-    department = "Water Supply";
-    break;
+      case "Water":
+        department = "Water Supply";
+        break;
 
-  case "Electricity":
-    department = "Electricity";
-    break;
+      case "Electricity":
+        department = "Electricity";
+        break;
 
-  case "Garbage":
-    department = "Sanitation";
-    break;
+      case "Garbage":
+        department = "Sanitation";
+        break;
 
-  default:
-    department = "General";
-}
+      default:
+        department = "General";
+    }
 
-const complaint = await Complaint.create({
-  user: req.user.id,
+    const complaint = await Complaint.create({
+      user: req.user.id,
 
-  title: req.body.title,
+      title: req.body.title,
 
-  description: req.body.description,
+      description: req.body.description,
 
-  category: req.body.category,
+      category: req.body.category,
 
-  department,
+      department,
 
-  location: req.body.location,
+      location: req.body.location,
 
-  image: req.file
-    ? `/uploads/${req.file.filename}`
-    : "",
-});
+      // Location Coordinates
+      latitude: req.body.latitude
+        ? Number(req.body.latitude)
+        : null,
+
+      longitude: req.body.longitude
+        ? Number(req.body.longitude)
+        : null,
+
+      image: req.file
+        ? `/uploads/${req.file.filename}`
+        : "",
+    });
 
     res.status(201).json({
       success: true,
       message: "Complaint Submitted Successfully",
       complaint,
     });
+
   } catch (error) {
     res.status(500).json({
       success: false,
