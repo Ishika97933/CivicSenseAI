@@ -1,3 +1,4 @@
+const axios = require("axios");
 const Complaint = require("../models/Complaint");
 
 // Create Complaint
@@ -28,6 +29,78 @@ const createComplaint = async (req, res) => {
         department = "General";
     }
 
+    let locationData = {};
+    let civicContext = {};
+
+    if (req.body.latitude && req.body.longitude) {
+      try {
+        const geoResponse = await axios.get(
+          "https://nominatim.openstreetmap.org/reverse",
+          {
+            params: {
+              lat: req.body.latitude,
+              lon: req.body.longitude,
+              format: "json",
+              addressdetails: 1,
+            },
+            headers: {
+              "User-Agent": "CivicSense-AI-Complaint-Portal",
+            },
+          }
+        );
+
+        const address = geoResponse.data.address || {};
+
+        locationData = {
+          country: address.country || "",
+          state: address.state || "",
+          district:
+            address.state_district ||
+            address.district ||
+            "",
+          city:
+            address.city ||
+            address.town ||
+            address.village ||
+            "",
+          ward:
+            address.ward ||
+            "",
+          pincode:
+            address.postcode ||
+            "",
+          locality:
+            address.suburb ||
+            address.neighbourhood ||
+            "",
+          street:
+            address.road ||
+            "",
+          formattedAddress:
+            geoResponse.data.display_name ||
+            "",
+        };
+
+        civicContext = {
+          municipalCorporation:
+            address.city_district ||
+            address.municipality ||
+            "",
+          wardNumber: "",
+          wardName:
+            address.ward || "",
+          policeStation: "",
+          assemblyConstituency: "",
+          lokSabhaConstituency: "",
+          relevantDepartment:
+            department,
+        };
+
+      } catch (error) {
+        console.log("Reverse Geocoding Failed:", error.message);
+      }
+    }
+
     const complaint = await Complaint.create({
       user: req.user.id,
 
@@ -39,9 +112,8 @@ const createComplaint = async (req, res) => {
 
       department,
 
-      location: req.body.location,
+      location: locationData,
 
-      // Location Coordinates
       latitude: req.body.latitude
         ? Number(req.body.latitude)
         : null,
@@ -49,6 +121,8 @@ const createComplaint = async (req, res) => {
       longitude: req.body.longitude
         ? Number(req.body.longitude)
         : null,
+
+      civicContext,
 
       image: req.file
         ? `/uploads/${req.file.filename}`
