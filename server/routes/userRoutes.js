@@ -45,4 +45,6 @@ router.put(
   uploadProfileImage
 );
 
+router.put("/profile", protect, updateProfile);
+
 module.exports = router;

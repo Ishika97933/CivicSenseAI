@@ -66,27 +66,7 @@ const complaintSchema = new mongoose.Schema(
         default: "",
       },
 
-      wardNumber: {
-        type: String,
-        default: "",
-      },
-
       wardName: {
-        type: String,
-        default: "",
-      },
-
-      policeStation: {
-        type: String,
-        default: "",
-      },
-
-      assemblyConstituency: {
-        type: String,
-        default: "",
-      },
-
-      lokSabhaConstituency: {
         type: String,
         default: "",
       },
