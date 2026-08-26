@@ -9,11 +9,11 @@ function ComplaintForm() {
 
   const [loading, setLoading] = useState(false);
   const [locationLoading, setLocationLoading] = useState(false);
+  const [aiResult, setAiResult] = useState(null);
 
   const [formData, setFormData] = useState({
     title: "",
     description: "",
-    category: "",
     location: "",
     image: null,
   });
@@ -39,25 +39,21 @@ function ComplaintForm() {
     municipalCorporation: "",
   });
 
-  // ================= HANDLE INPUT CHANGE =================
-
   const handleChange = (e) => {
     const { name, value, files } = e.target;
 
     if (name === "image") {
-      setFormData({
-        ...formData,
-        image: files[0],
-      });
+      setFormData((prev) => ({
+        ...prev,
+        image: files?.[0] || null,
+      }));
     } else {
-      setFormData({
-        ...formData,
+      setFormData((prev) => ({
+        ...prev,
         [name]: value,
-      });
+      }));
     }
   };
-
-  // ================= GET CURRENT LOCATION =================
 
   const getMyLocation = () => {
     if (!navigator.geolocation) {
@@ -72,142 +68,113 @@ function ComplaintForm() {
         const latitude = position.coords.latitude;
         const longitude = position.coords.longitude;
 
-        setCoordinates({
-          latitude,
-          longitude,
-        });
+        setCoordinates({ latitude, longitude });
 
         try {
           const response = await fetch(
             `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json&addressdetails=1`,
             {
-              headers: {
-                "Accept-Language": "en",
-              },
+              headers: { "Accept-Language": "en" },
             }
           );
 
           const result = await response.json();
-
           const address = result.address || {};
 
           setLocationData({
             country: address.country || "",
             state: address.state || "",
-            district:
-              address.state_district ||
-              address.district ||
-              "",
-            city:
-              address.city ||
-              address.town ||
-              address.village ||
-              "",
+            district: address.state_district || address.district || "",
+            city: address.city || address.town || address.village || "",
             ward: address.ward || "",
             pincode: address.postcode || "",
-            locality:
-              address.suburb ||
-              address.neighbourhood ||
-              "",
+            locality: address.suburb || address.neighbourhood || "",
             street: address.road || "",
             formattedAddress: result.display_name || "",
           });
 
           setCivicContext({
             municipalCorporation:
-              address.municipality ||
-              address.city_district ||
-              "",
+              address.municipality || address.city_district || "",
           });
 
           toast.success("Location details fetched successfully");
-
         } catch (error) {
-          console.log(error);
+          console.error(error);
           toast.error("Unable to fetch address details");
         }
 
         setLocationLoading(false);
       },
-
       (error) => {
-        console.log(error);
-
+        console.error(error);
         toast.error(
           "Unable to get location. Please allow location permission."
         );
-
         setLocationLoading(false);
       }
     );
   };
-
-  // ================= SUBMIT COMPLAINT =================
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     try {
       setLoading(true);
+      setAiResult(null);
 
       const data = new FormData();
 
       data.append("title", formData.title);
       data.append("description", formData.description);
-      data.append("category", formData.category);
       data.append("location", formData.location);
       data.append("locationData", JSON.stringify(locationData));
-
       data.append("civicContext", JSON.stringify(civicContext));
 
-      if (
-        coordinates.latitude !== null &&
-        coordinates.longitude !== null &&
-        Number.isFinite(Number(coordinates.latitude)) &&
-        Number.isFinite(Number(coordinates.longitude))
-      ) {
-        data.append(
-          "latitude",
-          String(coordinates.latitude)
-        );
-
-        data.append(
-          "longitude",
-          String(coordinates.longitude)
-        );
+      if (coordinates.latitude !== null && coordinates.longitude !== null) {
+        data.append("latitude", String(coordinates.latitude));
+        data.append("longitude", String(coordinates.longitude));
       }
-      // Send image
+
       if (formData.image) {
         data.append("image", formData.image);
       }
 
       const res = await createComplaint(data);
 
-      toast.success(res.message);
+      setAiResult({
+        analysis: res.aiAnalysis,
+        officer: res.assignedOfficer,
+      });
 
-      // Reset form
+      toast.success(res.message || "Complaint Submitted Successfully");
+
       setFormData({
         title: "",
         description: "",
-        category: "",
         location: "",
         image: null,
       });
 
-      // Reset coordinates
-      setCoordinates({
-        latitude: null,
-        longitude: null,
+      setCoordinates({ latitude: null, longitude: null });
+
+      setLocationData({
+        country: "",
+        state: "",
+        district: "",
+        city: "",
+        ward: "",
+        pincode: "",
+        locality: "",
+        street: "",
+        formattedAddress: "",
       });
 
-      // Go to complaints page
-      setTimeout(() => {
-        navigate("/my-complaints");
-      }, 1500);
+      setCivicContext({ municipalCorporation: "" });
     } catch (err) {
+      console.error(err);
       toast.error(
-        err.response?.data?.message ||
-        "Complaint Submission Failed"
+        err.response?.data?.message || "Complaint Submission Failed"
       );
     } finally {
       setLoading(false);
@@ -215,290 +182,143 @@ function ComplaintForm() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-100 via-white to-blue-200 pt-28 pb-10 px-4">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/40 to-indigo-50/30 pt-28 pb-12 px-4 sm:px-6">
+      <div className="max-w-3xl mx-auto">
 
-      <div className="max-w-4xl mx-auto bg-white rounded-3xl shadow-2xl p-8">
+        <form onSubmit={handleSubmit} className="space-y-5">
 
-        {/* ================= HEADER ================= */}
+          {/* Complaint Details */}
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <h2 className="text-base font-semibold text-slate-800 mb-5">
+              Complaint Details
+            </h2>
 
-        <div className="text-center mb-8">
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                  Title
+                </label>
+                <input
+                  type="text"
+                  name="title"
+                  value={formData.title}
+                  onChange={handleChange}
+                  placeholder="e.g. Large pothole near main road"
+                  className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition"
+                  required
+                />
+              </div>
 
-          <h1 className="text-4xl font-bold text-blue-700">
-            Register Civic Complaint
-          </h1>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                  Description
+                </label>
+                <textarea
+                  name="description"
+                  rows="5"
+                  value={formData.description}
+                  onChange={handleChange}
+                  placeholder="Describe the issue, its impact and surrounding details..."
+                  className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none resize-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition"
+                  required
+                />
+              </div>
+            </div>
 
-          <p className="text-gray-500 mt-3">
-            Submit your complaint with complete details.
-          </p>
-
-        </div>
-
-        {/* ================= FORM ================= */}
-
-        <form
-          onSubmit={handleSubmit}
-          className="space-y-5"
-        >
-
-          {/* Complaint Title */}
-
-          <div>
-
-            <label className="block mb-2 font-semibold text-gray-700">
-              Complaint Title
-            </label>
-
-            <input
-              type="text"
-              name="title"
-              value={formData.title}
-              onChange={handleChange}
-              placeholder="Enter Complaint Title"
-              className="w-full border rounded-xl p-4 outline-none focus:border-blue-600"
-              required
-            />
-
+            <div className="mt-4 rounded-xl bg-blue-50 border border-blue-100 px-4 py-3">
+              <p className="text-sm text-blue-800">
+                <span className="font-medium">Smart Classification:</span>{" "}
+                Category, department and priority will be assigned automatically.
+              </p>
+            </div>
           </div>
 
-          {/* Description */}
-
-          <div>
-
-            <label className="block mb-2 font-semibold text-gray-700">
-              Description
-            </label>
-
-            <textarea
-              name="description"
-              rows="5"
-              value={formData.description}
-              onChange={handleChange}
-              placeholder="Describe your complaint..."
-              className="w-full border rounded-xl p-4 outline-none resize-none focus:border-blue-600"
-              required
-            />
-
-          </div>
-
-          {/* Category */}
-
-          <div>
-
-            <label className="block mb-2 font-semibold text-gray-700">
-              Category
-            </label>
-
-            <select
-              name="category"
-              value={formData.category}
-              onChange={handleChange}
-              className="w-full border rounded-xl p-4 outline-none focus:border-blue-600"
-              required
-            >
-
-              <option value="">
-                Select Category
-              </option>
-
-              <option value="Road">
-                Road
-              </option>
-
-              <option value="Water">
-                Water
-              </option>
-
-              <option value="Electricity">
-                Electricity
-              </option>
-
-              <option value="Garbage">
-                Garbage
-              </option>
-
-            </select>
-
-          </div>
-
-          {/* ================= LOCATION ================= */}
-
-          <div>
-
-            <label className="block mb-2 font-semibold text-gray-700">
+          {/* Location */}
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <h2 className="text-base font-semibold text-slate-800 mb-5">
               Location
-            </label>
+            </h2>
 
-            {/* Manual Location */}
-
-            <input
-              type="text"
-              name="location"
-              value={formData.location}
-              onChange={handleChange}
-              placeholder="Enter Complaint Location"
-              className="w-full border rounded-xl p-4 outline-none focus:border-blue-600"
-              required
-            />
-
-            {/* Use My Location */}
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                Address / Landmark
+              </label>
+              <input
+                type="text"
+                name="location"
+                value={formData.location}
+                onChange={handleChange}
+                placeholder="Enter location or landmark"
+                className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition"
+                required
+              />
+            </div>
 
             <button
               type="button"
               onClick={getMyLocation}
               disabled={locationLoading}
-              className="mt-3 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white px-5 py-2.5 rounded-xl font-semibold transition"
+              className="mt-3 inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-400 text-white px-4 py-2.5 text-sm font-medium transition shadow-sm"
             >
-              {locationLoading
-                ? "Fetching Location..."
-                : "📍 Use My Location"}
+              {locationLoading ? (
+                <>
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-r-transparent"></span>
+                  Fetching...
+                </>
+              ) : (
+                "Use My Location"
+              )}
             </button>
 
             {/* Coordinates */}
-
             {coordinates.latitude !== null && (
-              <div className="mt-5">
-
-                <h3 className="font-bold text-blue-700 mb-3">
-                  📍 Current Location
-                </h3>
-
-                <div className="grid md:grid-cols-2 gap-4">
-
-                  <div>
-                    <label className="text-sm font-semibold text-gray-600">
-                      Latitude
-                    </label>
-
-                    <input
-                      value={coordinates.latitude}
-                      readOnly
-                      className="w-full border rounded-xl p-3 bg-gray-100"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="text-sm font-semibold text-gray-600">
-                      Longitude
-                    </label>
-
-                    <input
-                      value={coordinates.longitude}
-                      readOnly
-                      className="w-full border rounded-xl p-3 bg-gray-100"
-                    />
-                  </div>
-
+              <div className="mt-5 grid grid-cols-2 gap-3">
+                <div className="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-3">
+                  <p className="text-xs text-slate-500">Latitude</p>
+                  <p className="mt-0.5 text-sm font-medium text-slate-800">
+                    {coordinates.latitude}
+                  </p>
                 </div>
-
+                <div className="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-3">
+                  <p className="text-xs text-slate-500">Longitude</p>
+                  <p className="mt-0.5 text-sm font-medium text-slate-800">
+                    {coordinates.longitude}
+                  </p>
+                </div>
               </div>
             )}
 
-            {/* Fetched Address Details */}
-
+            {/* Detailed Address Fields */}
             {coordinates.latitude !== null && (
-              <div className="mt-5 bg-blue-50 border border-blue-200 rounded-2xl p-5">
+              <div className="mt-5 rounded-xl border border-blue-100 bg-blue-50/50 p-4">
+                <p className="text-sm font-medium text-blue-800 mb-3">
+                  Location Details
+                </p>
 
-                <h3 className="font-bold text-blue-700 text-lg mb-4">
-                  📍 Location Details
-                </h3>
-
-                <div className="grid md:grid-cols-2 gap-4">
-
-                  <input
-                    value={locationData.country}
-                    onChange={(e) =>
-                      setLocationData({
-                        ...locationData,
-                        country: e.target.value,
-                      })
-                    }
-                    placeholder="Country"
-                    className="border rounded-xl p-3"
-                  />
-
-                  <input
-                    value={locationData.state}
-                    onChange={(e) =>
-                      setLocationData({
-                        ...locationData,
-                        state: e.target.value,
-                      })
-                    }
-                    placeholder="State"
-                    className="border rounded-xl p-3"
-                  />
-
-                  <input
-                    value={locationData.district}
-                    onChange={(e) =>
-                      setLocationData({
-                        ...locationData,
-                        district: e.target.value,
-                      })
-                    }
-                    placeholder="District"
-                    className="border rounded-xl p-3"
-                  />
-
-                  <input
-                    value={locationData.city}
-                    onChange={(e) =>
-                      setLocationData({
-                        ...locationData,
-                        city: e.target.value,
-                      })
-                    }
-                    placeholder="City"
-                    className="border rounded-xl p-3"
-                  />
-
-                  <input
-                    value={locationData.ward}
-                    onChange={(e) =>
-                      setLocationData({
-                        ...locationData,
-                        ward: e.target.value,
-                      })
-                    }
-                    placeholder="Ward"
-                    className="border rounded-xl p-3"
-                  />
-
-                  <input
-                    value={locationData.pincode}
-                    onChange={(e) =>
-                      setLocationData({
-                        ...locationData,
-                        pincode: e.target.value,
-                      })
-                    }
-                    placeholder="Pincode"
-                    className="border rounded-xl p-3"
-                  />
-
-                  <input
-                    value={locationData.locality}
-                    onChange={(e) =>
-                      setLocationData({
-                        ...locationData,
-                        locality: e.target.value,
-                      })
-                    }
-                    placeholder="Locality"
-                    className="border rounded-xl p-3"
-                  />
-
-                  <input
-                    value={locationData.street}
-                    onChange={(e) =>
-                      setLocationData({
-                        ...locationData,
-                        street: e.target.value,
-                      })
-                    }
-                    placeholder="Street / Road"
-                    className="border rounded-xl p-3"
-                  />
+                <div className="grid sm:grid-cols-2 gap-3">
+                  {[
+                    ["country", "Country"],
+                    ["state", "State"],
+                    ["district", "District"],
+                    ["city", "City"],
+                    ["ward", "Ward"],
+                    ["pincode", "Pincode"],
+                    ["locality", "Locality"],
+                    ["street", "Street / Road"],
+                  ].map(([key, label]) => (
+                    <input
+                      key={key}
+                      value={locationData[key]}
+                      onChange={(e) =>
+                        setLocationData({
+                          ...locationData,
+                          [key]: e.target.value,
+                        })
+                      }
+                      placeholder={label}
+                      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                    />
+                  ))}
 
                   <input
                     value={civicContext.municipalCorporation}
@@ -509,74 +329,152 @@ function ComplaintForm() {
                       })
                     }
                     placeholder="Municipal Corporation"
-                    className="border rounded-xl p-3"
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 sm:col-span-2"
                   />
-
                 </div>
 
-                {/* Formatted Address */}
-
-                <div className="mt-4">
-
-                  <label className="text-sm font-semibold text-gray-600">
-                    Formatted Address
-                  </label>
-
-                  <textarea
-                    value={locationData.formattedAddress}
-                    onChange={(e) =>
-                      setLocationData({
-                        ...locationData,
-                        formattedAddress: e.target.value,
-                      })
-                    }
-                    rows="3"
-                    className="w-full border rounded-xl p-3 mt-1"
-                  />
-
-                </div>
-
+                <textarea
+                  value={locationData.formattedAddress}
+                  onChange={(e) =>
+                    setLocationData({
+                      ...locationData,
+                      formattedAddress: e.target.value,
+                    })
+                  }
+                  rows="2"
+                  placeholder="Formatted Address"
+                  className="w-full mt-3 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 resize-none"
+                />
               </div>
             )}
-
           </div>
 
-          {/* ================= IMAGE UPLOAD ================= */}
+          {/* Evidence */}
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <h2 className="text-base font-semibold text-slate-800 mb-4">
+              Supporting Evidence
+            </h2>
 
-          <div>
-
-            <label className="block mb-2 font-semibold text-gray-700">
-              Upload Image (Optional)
+            <label className="flex flex-col items-center justify-center w-full rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100 cursor-pointer transition py-8">
+              <div className="text-center">
+                <p className="text-sm font-medium text-slate-600">
+                  Click to upload image
+                </p>
+                <p className="text-xs text-slate-400 mt-1">
+                  PNG, JPG up to 5MB
+                </p>
+              </div>
+              <input
+                type="file"
+                name="image"
+                accept="image/*"
+                onChange={handleChange}
+                className="hidden"
+              />
             </label>
 
-            <input
-              type="file"
-              name="image"
-              accept="image/*"
-              onChange={handleChange}
-              className="w-full border rounded-xl p-3"
-            />
-
+            {formData.image && (
+              <p className="mt-3 text-sm text-emerald-600 font-medium">
+                ✓ {formData.image.name} selected
+              </p>
+            )}
           </div>
 
-          {/* ================= SUBMIT BUTTON ================= */}
-
+          {/* Submit */}
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-blue-700 hover:bg-blue-800 disabled:bg-gray-400 text-white py-4 rounded-xl text-lg font-semibold transition"
+            className="w-full rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:from-slate-400 disabled:to-slate-400 text-white py-3.5 text-sm font-semibold shadow-md hover:shadow-lg transition-all"
           >
-
-            {loading
-              ? "Submitting..."
-              : "Submit Complaint"}
-
+            {loading ? "Submitting Complaint..." : "Submit Complaint"}
           </button>
-
         </form>
 
-      </div>
+        {/* AI Result */}
+        {aiResult && (
+          <div className="mt-6 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-4 text-white">
+              <h2 className="text-base font-semibold">
+                Complaint Submitted Successfully
+              </h2>
+              <p className="text-sm text-blue-100 mt-0.5">
+                Your complaint has been classified and routed.
+              </p>
+            </div>
 
+            <div className="p-5 space-y-4">
+              {aiResult.analysis && (
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div className="rounded-xl border border-slate-200 p-4">
+                    <p className="text-xs text-slate-500">Category</p>
+                    <p className="mt-1 font-semibold text-slate-800">
+                      {aiResult.analysis.category}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-slate-200 p-4">
+                    <p className="text-xs text-slate-500">Department</p>
+                    <p className="mt-1 font-semibold text-slate-800">
+                      {aiResult.analysis.department}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-slate-200 p-4">
+                    <p className="text-xs text-slate-500">Priority</p>
+                    <span className="inline-block mt-1.5 px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-semibold">
+                      {aiResult.analysis.priority}
+                    </span>
+                  </div>
+
+                  <div className="rounded-xl border border-slate-200 p-4">
+                    <p className="text-xs text-slate-500">Confidence</p>
+                    <p className="mt-1 font-semibold text-slate-800">
+                      {(aiResult.analysis.confidence * 100).toFixed(0)}%
+                    </p>
+                    <div className="h-1.5 bg-slate-200 rounded-full mt-2 overflow-hidden">
+                      <div
+                        className="h-full bg-blue-600 rounded-full"
+                        style={{
+                          width: `${Math.min(
+                            100,
+                            Math.max(0, aiResult.analysis.confidence * 100)
+                          )}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div className="rounded-xl border border-slate-200 p-4">
+                <p className="text-xs text-slate-500">Assigned Officer</p>
+                {aiResult.officer ? (
+                  <div className="mt-1">
+                    <p className="font-semibold text-slate-800">
+                      {aiResult.officer.name}
+                    </p>
+                    <p className="text-sm text-slate-500">
+                      {aiResult.officer.department}
+                    </p>
+                  </div>
+                ) : (
+                  <p className="mt-1 text-sm text-amber-600 font-medium">
+                    Officer assignment is pending
+                  </p>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => navigate("/my-complaints")}
+                className="w-full rounded-xl bg-blue-600 hover:bg-blue-700 text-white py-2.5 text-sm font-medium transition"
+              >
+                View My Complaints
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
